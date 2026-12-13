@@ -1,0 +1,14 @@
+# Section "Pinning the thread count".
+#
+# Same weights as qwen3.5:4b, two parameters changed:
+#   num_thread 8     Ollama detected the host's 10 physical cores and ran 10
+#                    threads on an 8-CPU container. Pin it to the container's
+#                    CPU count.
+#   num_ctx 16384    Open WebUI prompts (system prompt + history + web search
+#                    results) overflow the default context and get truncated.
+#
+# Sampling parameters (temperature, top_k, top_p, presence_penalty) are
+# inherited from the base model.
+FROM qwen3.5:4b
+PARAMETER num_thread 8
+PARAMETER num_ctx 16384

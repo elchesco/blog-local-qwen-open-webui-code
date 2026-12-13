@@ -1,0 +1,61 @@
+# Sections "Open WebUI: env is the source of truth" and "Gemini and SearXNG
+# in the same picker". Excerpt of the services VM's compose file.
+#
+# Secrets in .env: GEMINI_API_KEY (Google AI Studio, free tier),
+# SEARXNG_SECRET. OWUI_SIGNUP=true only until the first (admin) account
+# exists, then false.
+name: homelab
+services:
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    restart: unless-stopped
+    ports: ["3010:8080"]
+    environment:
+      WEBUI_URL: https://chat.home.example.com
+      ENABLE_SIGNUP: "${OWUI_SIGNUP:-false}"
+
+      # Backends: local Ollama + Gemini's OpenAI-compatible endpoint.
+      OLLAMA_BASE_URL: http://192.168.1.20:11434
+      OPENAI_API_BASE_URL: https://generativelanguage.googleapis.com/v1beta/openai
+      OPENAI_API_KEY: "${GEMINI_API_KEY:-}"
+
+      # Env wins over the admin UI: this file is the config.
+      ENABLE_PERSISTENT_CONFIG: "false"
+
+      # Allowlist per backend. Gemini's endpoint also lists TTS, image,
+      # embedding and live models that fail on text chat; the stock Qwen
+      # tags would run without the pinned thread count.
+      OPENAI_API_CONFIGS: '{"0": {"enable": true, "model_ids": ["models/gemini-3.6-flash", "models/gemini-3.5-flash", "models/gemini-3.5-flash-lite"]}}'
+      OLLAMA_API_CONFIGS: '{"0": {"enable": true, "model_ids": ["qwen-local:4b", "qwen-local:9b"]}}'
+      DEFAULT_MODELS: models/gemini-3.6-flash
+
+      # Background tasks: every message also asked the same model for a
+      # title, tags and follow-up suggestions. Keep titles only, without
+      # thinking. Local chats are titled locally, Gemini chats by flash-lite.
+      # (SYSTEM_MODEL* were TASK_MODEL* before Open WebUI 0.14; the old
+      # names still work as fallbacks.)
+      ENABLE_FOLLOW_UP_GENERATION: "false"
+      ENABLE_TAGS_GENERATION: "false"
+      SYSTEM_MODEL: qwen-local:4b
+      SYSTEM_MODEL_EXTERNAL: models/gemini-3.5-flash-lite
+      SYSTEM_MODEL_PARAMS: '{"think": false}'
+
+      # Web search through the private SearXNG below.
+      ENABLE_WEB_SEARCH: "true"
+      WEB_SEARCH_ENGINE: searxng
+      SEARXNG_QUERY_URL: http://searxng:8080/search?q=<query>
+
+      ANONYMIZED_TELEMETRY: "false"
+      DO_NOT_TRACK: "true"
+    volumes: ["open-webui:/app/backend/data"]
+
+  # No published port: only containers on this compose network reach it.
+  searxng:
+    image: searxng/searxng:latest
+    restart: unless-stopped
+    environment:
+      SEARXNG_SECRET: "${SEARXNG_SECRET:?set in .env}"
+    volumes: ["./searxng/settings.yml:/etc/searxng/settings.yml:ro"]
+
+volumes:
+  open-webui:

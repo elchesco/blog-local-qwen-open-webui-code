@@ -1,0 +1,14 @@
+# Section "Gemini and SearXNG in the same picker".
+#
+# Private instance: no published port, so the limiter and bot detection
+# (meant for public instances) are off. `json` must be in formats or Open
+# WebUI's searxng engine gets an error back.
+use_default_settings: true
+general:
+  instance_name: homelab
+server:
+  limiter: false
+  image_proxy: false
+search:
+  safe_search: 0
+  formats: [html, json]

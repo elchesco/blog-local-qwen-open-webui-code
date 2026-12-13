@@ -1,0 +1,4 @@
+# Section "Pinning the thread count". Same as the 4b; base is qwen3.5:latest (9b).
+FROM qwen3.5:latest
+PARAMETER num_thread 8
+PARAMETER num_ctx 16384
