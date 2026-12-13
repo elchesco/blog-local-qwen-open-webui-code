@@ -2,8 +2,7 @@
 
 Stand-alone files for the post *From 0.25 to 6.6 tokens/s: local Qwen 3.5 with Open WebUI on a mini PC CPU*.
 
-Placeholders used everywhere: Ollama at `192.168.1.20:11434`, chat UI at `chat.home.example.com`, Compose project `homelab`, models `qwen-local:4b` / `qwen-local:9b`.
-
+ 
 ## Folders
 
 | Folder | Post section | Contents |
@@ -25,14 +24,4 @@ Files with a `(snippet: ...)` header are partial: paste them into an existing fi
 2. `02-modelfile/`, the fix that matters most.
 3. `04-open-webui/compose.yml`, then `local-models.py`.
 
-## Versions used in the post
-
-| Component | Version |
-|---|---|
-| Proxmox VE | 9.3 |
-| Container OS | Debian 13 (trixie), unprivileged LXC |
-| Ollama | 0.40.21 |
-| Models | `qwen3.5:4b`, `qwen3.5:latest` (9b) |
-| Open WebUI | 0.14.0 (`ghcr.io/open-webui/open-webui:main`) |
-| SearXNG | `searxng/searxng:latest` |
-| Hardware | Mini PC, Intel Core i3-1220P (10 cores, 12 threads), 32 GB |
+ 
